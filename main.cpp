@@ -1,6 +1,8 @@
 #include <iostream>
+
 #include "medicine.h"
 #include "patient.h"
+#include "dose_calculator.h"
 
 using namespace std;
 
@@ -13,6 +15,8 @@ int main()
     Medicine medicine1("Paracetamol", 500, "Tablet", 3000);
 
     Patient patient1("Rahul Sharma", "P101", 25, 65);
+
+    DoseCalculator calculator;
 
     cout << "\nPATIENT DETAILS" << endl;
     cout << "------------------------" << endl;
