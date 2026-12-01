@@ -1,5 +1,6 @@
 #include <iostream>
 #include "medicine.h"
+#include "patient.h"
 
 using namespace std;
 
@@ -11,10 +12,20 @@ int main()
 
     Medicine medicine1("Paracetamol", 500, "Tablet", 3000);
 
-    cout << "\nMedicine Details" << endl;
+    Patient patient1("Rahul Sharma", "P101", 25, 65);
+
+    cout << "\nPATIENT DETAILS" << endl;
     cout << "------------------------" << endl;
 
-    cout << "Name: " << medicine1.name << endl;
+    cout << "Patient Name: " << patient1.getName() << endl;
+    cout << "Patient ID: " << patient1.getPatientID() << endl;
+    cout << "Age: " << patient1.getAge() << " years" << endl;
+    cout << "Weight: " << patient1.getWeight() << " kg" << endl;
+
+    cout << "\nMEDICINE DETAILS" << endl;
+    cout << "------------------------" << endl;
+
+    cout << "Medicine Name: " << medicine1.name << endl;
     cout << "Strength: " << medicine1.strength << " mg" << endl;
     cout << "Form: " << medicine1.form << endl;
     cout << "Maximum Daily Dose: "
