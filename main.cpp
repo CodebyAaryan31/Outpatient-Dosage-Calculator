@@ -1,6 +1,8 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
+#include <fstream>
+#include <limits>
 
 #include "medicine.h"
 #include "patient.h"
@@ -9,10 +11,114 @@
 
 using namespace std;
 
-// =============================================
-// FUNCTION: DISPLAY PRESCRIPTION
-// =============================================
+// GLOBAL PRESCRIPTION COUNTER
+int prescriptionCounter = 1000;
 
+// HISTORY FILE
+const string HISTORY_FILE = "prescription_history.txt";
+
+
+// LOAD LAST PRESCRIPTION NUMBER
+void loadPrescriptionCounter()
+{
+    ifstream file(HISTORY_FILE);
+
+    if (!file)
+    {
+        return;
+    }
+
+    string line;
+
+    while (getline(file, line))
+    {
+        string prefix = "PRESCRIPTION ID: RX";
+
+        if (line.find(prefix) == 0)
+        {
+            string number = line.substr(prefix.length());
+
+            try
+            {
+                int id = stoi(number);
+
+                if (id > prescriptionCounter)
+                {
+                    prescriptionCounter = id;
+                }
+            }
+            catch (...)
+            {
+                // Ignore invalid ID
+            }
+        }
+    }
+
+    file.close();
+}
+
+
+// SAVE PRESCRIPTION
+void savePrescription(
+    const Patient &patient,
+    const Medicine &medicine,
+    double dose,
+    int duration,
+    double quantity,
+    int prescriptionNumber)
+{
+    ofstream file(HISTORY_FILE, ios::app);
+
+    if (!file)
+    {
+        cout << "Error: Unable to save prescription!\n";
+        return;
+    }
+
+    file << "========================================\n";
+
+    file << "PRESCRIPTION ID: RX"
+         << prescriptionNumber << endl;
+
+    file << "PATIENT NAME: "
+         << patient.getName() << endl;
+
+    file << "PATIENT ID: "
+         << patient.getPatientID() << endl;
+
+    file << "AGE: "
+         << patient.getAge() << endl;
+
+    file << "WEIGHT: "
+         << patient.getWeight() << " kg" << endl;
+
+    file << "MEDICINE: "
+         << medicine.name << endl;
+
+    file << "STRENGTH: "
+         << medicine.strength << " mg" << endl;
+
+    file << "FORM: "
+         << medicine.form << endl;
+
+    file << "DAILY DOSE: "
+         << dose << " mg" << endl;
+
+    file << "DURATION: "
+         << duration << " days" << endl;
+
+    file << "QUANTITY: "
+         << quantity << " units" << endl;
+
+    file << "========================================\n\n";
+
+    file.close();
+
+    cout << "\nPrescription saved successfully!\n";
+}
+
+
+// DISPLAY PRESCRIPTION
 void displayPrescription(
     const Patient &patient,
     const Medicine &medicine,
@@ -22,14 +128,14 @@ void displayPrescription(
     int prescriptionNumber)
 {
     cout << "\n";
+
     cout << "==================================================\n";
     cout << "              CITY HEALTH CLINIC\n";
     cout << "             PRESCRIPTION SHEET\n";
     cout << "==================================================\n";
 
     cout << "\nPrescription ID : RX"
-         << setw(3) << setfill('0')
-         << prescriptionNumber << setfill(' ');
+         << prescriptionNumber;
 
     cout << "\n\n--------------- PATIENT DETAILS ------------------\n";
 
@@ -57,10 +163,128 @@ void displayPrescription(
     cout << "==================================================\n";
 }
 
-// =============================================
-// FUNCTION: INTERACTIVE PRESCRIPTION
-// =============================================
 
+// VIEW ALL PRESCRIPTION HISTORY
+void viewPrescriptionHistory()
+{
+    ifstream file(HISTORY_FILE);
+
+    if (!file)
+    {
+        cout << "\nNo prescription history found yet.\n";
+        return;
+    }
+
+    cout << "\n";
+    cout << "==================================================\n";
+    cout << "             PRESCRIPTION HISTORY\n";
+    cout << "==================================================\n";
+
+    string line;
+    bool hasRecords = false;
+
+    while (getline(file, line))
+    {
+        cout << line << endl;
+        hasRecords = true;
+    }
+
+    file.close();
+
+    if (!hasRecords)
+    {
+        cout << "\nHistory file is empty.\n";
+    }
+
+    cout << "\n==================================================\n";
+}
+
+
+// SEARCH PRESCRIPTION BY PATIENT ID
+void searchPrescription()
+{
+    string searchID;
+
+    cout << "\n";
+    cout << "==================================================\n";
+    cout << "          SEARCH PRESCRIPTION BY PATIENT ID\n";
+    cout << "==================================================\n";
+
+    cout << "\nEnter Patient ID: ";
+    cin >> searchID;
+
+    if (cin.fail())
+    {
+        cout << "Invalid input!\n";
+        return;
+    }
+
+    ifstream file(HISTORY_FILE);
+
+    if (!file)
+    {
+        cout << "\nNo prescription history available.\n";
+        return;
+    }
+
+    string line;
+    string record = "";
+
+    bool found = false;
+
+    while (getline(file, line))
+    {
+        // Start of a new prescription record
+        if (line.find("PRESCRIPTION ID: RX") == 0)
+        {
+            // Check the previous record
+            if (!record.empty())
+            {
+                if (record.find("PATIENT ID: " + searchID) != string::npos)
+                {
+                    cout << "\n";
+                    cout << "--------------- MATCH FOUND ----------------\n";
+                    cout << record;
+                    cout << "-------------------------------------------\n";
+
+                    found = true;
+                }
+            }
+
+            // Start collecting the new record
+            record = line + "\n";
+        }
+        else
+        {
+            record += line + "\n";
+        }
+    }
+
+    // Check the final record in the file
+    if (!record.empty())
+    {
+        if (record.find("PATIENT ID: " + searchID) != string::npos)
+        {
+            cout << "\n";
+            cout << "--------------- MATCH FOUND ----------------\n";
+            cout << record;
+            cout << "-------------------------------------------\n";
+
+            found = true;
+        }
+    }
+
+    file.close();
+
+    if (!found)
+    {
+        cout << "\nNo prescription found for Patient ID: "
+             << searchID << endl;
+    }
+}
+
+
+// INTERACTIVE PRESCRIPTION
 void interactivePrescription(
     Medicine &medicine,
     DoseCalculator &calculator)
@@ -74,8 +298,9 @@ void interactivePrescription(
     cout << "\nENTER PATIENT DETAILS\n";
     cout << "------------------------\n";
 
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
     cout << "Patient Name: ";
-    cin.ignore();
     getline(cin, patientName);
 
     if (patientName.empty())
@@ -140,7 +365,6 @@ void interactivePrescription(
                 patient1.getWeight(),
                 medicine);
         }
-
         else if (choice == 2)
         {
             dose = calculator.calculateDose(
@@ -148,7 +372,6 @@ void interactivePrescription(
                 patient1.getAge(),
                 medicine);
         }
-
         else if (choice == 3)
         {
             cout << "Kidney factor (0 to 1): ";
@@ -189,15 +412,26 @@ void interactivePrescription(
             medicine.strength,
             duration);
 
+        // GENERATE UNIQUE PRESCRIPTION ID
+        prescriptionCounter++;
+
         displayPrescription(
             patient1,
             medicine,
             dose,
             duration,
             quantity,
-            100);
-    }
+            prescriptionCounter);
 
+        // SAVE RECORD
+        savePrescription(
+            patient1,
+            medicine,
+            dose,
+            duration,
+            quantity,
+            prescriptionCounter);
+    }
     catch (DoseException &e)
     {
         cout << "\nDOSAGE REJECTED!\n";
@@ -205,10 +439,8 @@ void interactivePrescription(
     }
 }
 
-// =============================================
-// FUNCTION: TEST CASE
-// =============================================
 
+// AUTOMATED TEST CASE
 void runTestCase(
     int testNumber,
     string testName,
@@ -233,7 +465,6 @@ void runTestCase(
                 patient.getWeight(),
                 medicine);
         }
-
         else if (testNumber == 2)
         {
             dose = calculator.calculateDose(
@@ -241,7 +472,6 @@ void runTestCase(
                 patient.getAge(),
                 medicine);
         }
-
         else if (testNumber == 3)
         {
             dose = calculator.calculateDose(
@@ -261,9 +491,9 @@ void runTestCase(
             duration);
 
         cout << "Duration: " << duration << " days\n";
+        cout << "Quantity: " << quantity << " units\n";
 
-        cout << "Quantity: "
-             << quantity << " units\n";
+        prescriptionCounter++;
 
         displayPrescription(
             patient,
@@ -271,22 +501,26 @@ void runTestCase(
             dose,
             duration,
             quantity,
-            testNumber);
-    }
+            prescriptionCounter);
 
+        savePrescription(
+            patient,
+            medicine,
+            dose,
+            duration,
+            quantity,
+            prescriptionCounter);
+    }
     catch (DoseException &e)
     {
         cout << "\n!!! DOSAGE REJECTED !!!\n";
         cout << "Reason: " << e.what() << endl;
-
         cout << "\nPrescription was not generated.\n";
     }
 }
 
-// =============================================
-// FUNCTION: DEMONSTRATION MODE
-// =============================================
 
+// DEMONSTRATION MODE
 void demonstrationMode(
     Medicine &medicine,
     DoseCalculator &calculator)
@@ -322,10 +556,8 @@ void demonstrationMode(
         calculator);
 }
 
-// =============================================
-// MAIN FUNCTION
-// =============================================
 
+// MAIN FUNCTION
 int main()
 {
     Medicine medicine(
@@ -335,6 +567,9 @@ int main()
         3000);
 
     DoseCalculator calculator;
+
+    // LOAD EXISTING PRESCRIPTION NUMBER
+    loadPrescriptionCounter();
 
     int choice;
 
@@ -350,7 +585,9 @@ int main()
 
         cout << "1. Interactive Prescription\n";
         cout << "2. Demonstration Mode\n";
-        cout << "3. Exit\n";
+        cout << "3. View Prescription History\n";
+        cout << "4. Search Prescription by Patient ID\n";
+        cout << "5. Exit\n";
 
         cout << "\nEnter your choice: ";
         cin >> choice;
@@ -376,6 +613,14 @@ int main()
                 break;
 
             case 3:
+                viewPrescriptionHistory();
+                break;
+
+            case 4:
+                searchPrescription();
+                break;
+
+            case 5:
                 cout << "\nExiting program...\n";
                 cout << "Thank you for using the system!\n";
                 break;
@@ -384,7 +629,7 @@ int main()
                 cout << "\nInvalid menu choice!\n";
         }
 
-    } while (choice != 3);
+    } while (choice != 5);
 
     return 0;
 }
