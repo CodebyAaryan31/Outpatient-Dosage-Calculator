@@ -3,6 +3,7 @@
 #include "medicine.h"
 #include "patient.h"
 #include "dose_calculator.h"
+#include "dose_exception.h"
 
 using namespace std;
 
@@ -18,12 +19,6 @@ int main()
 
     DoseCalculator calculator;
 
-    double dose1 = calculator.calculateDose(20);
-
-    double dose2 = calculator.calculateDose(20, 8);
-
-    double dose3 = calculator.calculateDose(20, 8, 0.7);
-
     cout << "\nPATIENT DETAILS" << endl;
     cout << "------------------------" << endl;
 
@@ -38,20 +33,38 @@ int main()
     cout << "Medicine Name: " << medicine1.name << endl;
     cout << "Strength: " << medicine1.strength << " mg" << endl;
     cout << "Form: " << medicine1.form << endl;
+
     cout << "Maximum Daily Dose: "
          << medicine1.maximumDailyDose << " mg" << endl;
 
-
-    cout << "\nDOSAGE CALCULATION RESULTS" << endl;
+    cout << "\nDOSAGE CALCULATIONS" << endl;
     cout << "------------------------" << endl;
 
-    cout << "Weight-based dose: " << dose1 << " mg" << endl;
+    try
+    {
+        double dose1 = calculator.calculateDose(
+            20, medicine1);
 
-    cout << "Weight + age-based dose: "
-         << dose2 << " mg" << endl;
+        cout << "Weight-based dose: "
+             << dose1 << " mg" << endl;
 
-    cout << "Weight + age + kidney-based dose: "
-         << dose3 << " mg" << endl;     
+        double dose2 = calculator.calculateDose(
+            20, 8, medicine1);
+
+        cout << "Weight + age-based dose: "
+             << dose2 << " mg" << endl;
+
+        double dose3 = calculator.calculateDose(
+            20, 8, 0.7, medicine1);
+
+        cout << "Weight + age + kidney-based dose: "
+             << dose3 << " mg" << endl;
+    }
+    catch (DoseException &e)
+    {
+        cout << "\nDOSAGE REJECTED!" << endl;
+        cout << "Reason: " << e.what() << endl;
+    }
 
     return 0;
 }
