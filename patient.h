@@ -8,7 +8,6 @@ using namespace std;
 class Patient
 {
 private:
-
     string name;
     string patientID;
     int age;
@@ -16,6 +15,7 @@ private:
 
 public:
 
+    // Constructor
     Patient(string patientName, string id, int patientAge, double patientWeight)
     {
         name = patientName;
@@ -24,22 +24,23 @@ public:
         weight = patientWeight;
     }
 
-    string getName()
+    // Getter functions
+    string getName() const
     {
         return name;
     }
 
-    string getPatientID()
+    string getPatientID() const
     {
         return patientID;
     }
 
-    int getAge()
+    int getAge() const
     {
         return age;
     }
 
-    double getWeight()
+    double getWeight() const
     {
         return weight;
     }
