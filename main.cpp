@@ -125,7 +125,7 @@ int main()
     double kidneyFactor = 1.0;
 
     int duration;
-    int totalQuantity = 0;
+    double totalQuantity = 0;
 
     bool prescriptionGenerated = false;
 
@@ -202,10 +202,9 @@ int main()
         // =====================================
 
         totalQuantity = calculator.calculateQuantity(
-            1000,
+            dose,
             medicine1.strength,
             duration);
-
         prescriptionGenerated = true;
     }
 
@@ -246,7 +245,7 @@ int main()
 
         cout << "Daily Dose      : " << dose << " mg" << endl;
         cout << "Duration        : " << duration << " days" << endl;
-        cout << "Total Quantity  : " << totalQuantity << " units" << endl;
+        cout << "Total Quantity  : "<< fixed << setprecision(2)<< totalQuantity << " units" << endl;
 
         cout << "\n==================================================\n";
         cout << "           PRESCRIPTION GENERATED\n";

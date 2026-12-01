@@ -1,27 +1,45 @@
 #include "dose_calculator.h"
 
+// =========================================
+// FUNCTION 1: WEIGHT-BASED CALCULATION
+// =========================================
 
-// Function 1: Weight-based calculation
 double DoseCalculator::calculateDose(
-    double weight, const Medicine &medicine)
+    double weight,
+    const Medicine &medicine)
 {
+    if (weight <= 0)
+    {
+        throw DoseException("Weight must be greater than zero!");
+    }
+
     double doseRate = 10.0;
 
     double dose = weight * doseRate;
 
     if (dose > medicine.maximumDailyDose)
     {
-        throw DoseException("Calculated dose exceeds maximum daily dose!");
+        throw DoseException(
+            "Calculated dose exceeds maximum daily dose!");
     }
 
     return dose;
 }
 
+// =========================================
+// FUNCTION 2: WEIGHT + AGE CALCULATION
+// =========================================
 
-// Function 2: Weight and age-based calculation
 double DoseCalculator::calculateDose(
-    double weight, int age, const Medicine &medicine)
+    double weight,
+    int age,
+    const Medicine &medicine)
 {
+    if (weight <= 0 || age <= 0)
+    {
+        throw DoseException("Invalid patient information!");
+    }
+
     double doseRate = 10.0;
     double ageFactor;
 
@@ -42,18 +60,33 @@ double DoseCalculator::calculateDose(
 
     if (dose > medicine.maximumDailyDose)
     {
-        throw DoseException("Calculated dose exceeds maximum daily dose!");
+        throw DoseException(
+            "Calculated dose exceeds maximum daily dose!");
     }
 
     return dose;
 }
 
+// =========================================
+// FUNCTION 3: WEIGHT + AGE + KIDNEY FACTOR
+// =========================================
 
-// Function 3: Weight, age and kidney factor
 double DoseCalculator::calculateDose(
-    double weight, int age, double kidneyFactor,
+    double weight,
+    int age,
+    double kidneyFactor,
     const Medicine &medicine)
 {
+    if (weight <= 0 || age <= 0)
+    {
+        throw DoseException("Invalid patient information!");
+    }
+
+    if (kidneyFactor <= 0 || kidneyFactor > 1)
+    {
+        throw DoseException("Invalid kidney function factor!");
+    }
+
     double doseRate = 10.0;
     double ageFactor;
 
@@ -74,29 +107,31 @@ double DoseCalculator::calculateDose(
 
     if (dose > medicine.maximumDailyDose)
     {
-        throw DoseException("Calculated dose exceeds maximum daily dose!");
+        throw DoseException(
+            "Calculated dose exceeds maximum daily dose!");
     }
 
     return dose;
 }
-// Calculate total medicine quantity
-int DoseCalculator::calculateQuantity(
-    double dailyDose, double strength, int days)
+
+// =========================================
+// FUNCTION 4: QUANTITY CALCULATION
+// =========================================
+
+double DoseCalculator::calculateQuantity(
+    double dailyDose,
+    double strength,
+    int days)
 {
     if (dailyDose <= 0 || strength <= 0 || days <= 0)
     {
-        throw DoseException("Invalid prescription quantity inputs!");
+        throw DoseException(
+            "Invalid prescription quantity inputs!");
     }
 
     double unitsPerDay = dailyDose / strength;
 
-    if (unitsPerDay != static_cast<int>(unitsPerDay))
-    {
-        throw DoseException(
-            "Calculated quantity is not a whole number of units!");
-    }
-
-    int totalQuantity = static_cast<int>(unitsPerDay) * days;
+    double totalQuantity = unitsPerDay * days;
 
     return totalQuantity;
 }

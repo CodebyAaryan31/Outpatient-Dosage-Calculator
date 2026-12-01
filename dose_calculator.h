@@ -8,15 +8,23 @@
 class DoseCalculator
 {
 public:
-
     double calculateDose(double weight, const Medicine &medicine);
 
-    double calculateDose(double weight, int age, const Medicine &medicine);
+    double calculateDose(
+        double weight,
+        int age,
+        const Medicine &medicine);
 
-    double calculateDose(double weight, int age,
-                        double kidneyFactor, const Medicine &medicine);
+    double calculateDose(
+        double weight,
+        int age,
+        double kidneyFactor,
+        const Medicine &medicine);
 
-    int calculateQuantity(double dailyDose, double strength, int days);
+    double calculateQuantity(
+        double dailyDose,
+        double strength,
+        int days);
 };
 
 #endif
