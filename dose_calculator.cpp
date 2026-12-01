@@ -79,3 +79,24 @@ double DoseCalculator::calculateDose(
 
     return dose;
 }
+// Calculate total medicine quantity
+int DoseCalculator::calculateQuantity(
+    double dailyDose, double strength, int days)
+{
+    if (dailyDose <= 0 || strength <= 0 || days <= 0)
+    {
+        throw DoseException("Invalid prescription quantity inputs!");
+    }
+
+    double unitsPerDay = dailyDose / strength;
+
+    if (unitsPerDay != static_cast<int>(unitsPerDay))
+    {
+        throw DoseException(
+            "Calculated quantity is not a whole number of units!");
+    }
+
+    int totalQuantity = static_cast<int>(unitsPerDay) * days;
+
+    return totalQuantity;
+}

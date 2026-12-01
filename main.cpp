@@ -42,6 +42,7 @@ int main()
 
     try
     {
+        
         double dose1 = calculator.calculateDose(
             20, medicine1);
 
@@ -59,6 +60,25 @@ int main()
 
         cout << "Weight + age + kidney-based dose: "
              << dose3 << " mg" << endl;
+
+        int duration = 5;
+
+        int totalQuantity = calculator.calculateQuantity(dose1, medicine1.strength, duration);
+
+    cout << "\nPRESCRIPTION QUANTITY" << endl;
+cout << "------------------------" << endl;
+
+cout << "Daily dose: " << dose1 << " mg" << endl;
+
+cout << "Medicine strength: "
+     << medicine1.strength << " mg" << endl;
+
+cout << "Duration: " << duration << " days" << endl;
+
+cout << "Total quantity required: "
+     << totalQuantity << " "
+     << medicine1.form << "(s)" << endl;
+
     }
     catch (DoseException &e)
     {

@@ -15,6 +15,8 @@ public:
 
     double calculateDose(double weight, int age,
                         double kidneyFactor, const Medicine &medicine);
+
+    int calculateQuantity(double dailyDose, double strength, int days);
 };
 
 #endif
