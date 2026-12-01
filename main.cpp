@@ -18,6 +18,12 @@ int main()
 
     DoseCalculator calculator;
 
+    double dose1 = calculator.calculateDose(20);
+
+    double dose2 = calculator.calculateDose(20, 8);
+
+    double dose3 = calculator.calculateDose(20, 8, 0.7);
+
     cout << "\nPATIENT DETAILS" << endl;
     cout << "------------------------" << endl;
 
@@ -34,6 +40,18 @@ int main()
     cout << "Form: " << medicine1.form << endl;
     cout << "Maximum Daily Dose: "
          << medicine1.maximumDailyDose << " mg" << endl;
+
+
+    cout << "\nDOSAGE CALCULATION RESULTS" << endl;
+    cout << "------------------------" << endl;
+
+    cout << "Weight-based dose: " << dose1 << " mg" << endl;
+
+    cout << "Weight + age-based dose: "
+         << dose2 << " mg" << endl;
+
+    cout << "Weight + age + kidney-based dose: "
+         << dose3 << " mg" << endl;     
 
     return 0;
 }
