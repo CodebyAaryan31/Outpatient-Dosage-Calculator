@@ -9,257 +9,191 @@
 
 using namespace std;
 
-int main()
+// =============================================
+// FUNCTION: DISPLAY PRESCRIPTION
+// =============================================
+
+void displayPrescription(
+    const Patient &patient,
+    const Medicine &medicine,
+    double dose,
+    int duration,
+    double quantity,
+    int prescriptionNumber)
 {
-    cout << "========================================" << endl;
-    cout << "   OUTPATIENT PRESCRIPTION CALCULATOR" << endl;
-    cout << "========================================" << endl;
+    cout << "\n";
+    cout << "==================================================\n";
+    cout << "              CITY HEALTH CLINIC\n";
+    cout << "             PRESCRIPTION SHEET\n";
+    cout << "==================================================\n";
 
-    Medicine medicine1("Paracetamol", 500, "Tablet", 3000);
+    cout << "\nPrescription ID : RX"
+         << setw(3) << setfill('0')
+         << prescriptionNumber << setfill(' ');
 
-    DoseCalculator calculator;
+    cout << "\n\n--------------- PATIENT DETAILS ------------------\n";
 
-    // =====================================
-    // PATIENT INPUT
-    // =====================================
+    cout << "Patient Name    : " << patient.getName() << endl;
+    cout << "Patient ID      : " << patient.getPatientID() << endl;
+    cout << "Age             : " << patient.getAge() << " years" << endl;
+    cout << "Weight          : " << patient.getWeight() << " kg" << endl;
 
-    string patientName;
-    string patientID;
-    int age;
-    double weight;
+    cout << "\n--------------- MEDICINE DETAILS -----------------\n";
 
-    cout << "\nENTER PATIENT DETAILS" << endl;
-    cout << "------------------------" << endl;
+    cout << "Medicine Name   : " << medicine.name << endl;
+    cout << "Strength        : " << medicine.strength << " mg" << endl;
+    cout << "Form            : " << medicine.form << endl;
 
-    cout << "Enter patient name: ";
-    getline(cin, patientName);
+    cout << "\n--------------- DOSAGE DETAILS -------------------\n";
 
-    if (patientName.empty())
-    {
-        cout << "Patient name cannot be empty!" << endl;
-        return 0;
-    }
+    cout << fixed << setprecision(2);
 
-    cout << "Enter patient ID: ";
-    cin >> patientID;
+    cout << "Daily Dose      : " << dose << " mg" << endl;
+    cout << "Duration        : " << duration << " days" << endl;
+    cout << "Total Quantity  : " << quantity << " units" << endl;
 
-    cout << "Enter age: ";
-    cin >> age;
+    cout << "\n==================================================\n";
+    cout << "           PRESCRIPTION GENERATED\n";
+    cout << "==================================================\n";
+}
 
-    if (cin.fail())
-    {
-        cout << "Invalid input! Age must be a number." << endl;
-        return 0;
-    }
+// =============================================
+// FUNCTION: RUN TEST CASE
+// =============================================
 
-    if (age <= 0 || age > 120)
-    {
-        cout << "Invalid age entered!" << endl;
-        return 0;
-    }
+void runTestCase(
+    int testNumber,
+    string testName,
+    Patient &patient,
+    Medicine &medicine,
+    DoseCalculator &calculator)
+{
+    cout << "\n\n";
+    cout << "##################################################\n";
+    cout << "                 TEST CASE " << testNumber << endl;
+    cout << "##################################################\n";
 
-    cout << "Enter weight (kg): ";
-    cin >> weight;
-
-    if (cin.fail())
-    {
-        cout << "Invalid input! Weight must be a number." << endl;
-        return 0;
-    }
-
-    if (weight <= 0)
-    {
-        cout << "Invalid weight entered!" << endl;
-        return 0;
-    }
-
-    Patient patient1(patientName, patientID, age, weight);
-
-    // =====================================
-    // MEDICINE INFORMATION
-    // =====================================
-
-    cout << "\nMEDICINE DETAILS" << endl;
-    cout << "------------------------" << endl;
-
-    cout << "Medicine Name: " << medicine1.name << endl;
-    cout << "Strength: " << medicine1.strength << " mg" << endl;
-    cout << "Form: " << medicine1.form << endl;
-
-    cout << "Maximum Daily Dose: "
-         << medicine1.maximumDailyDose << " mg" << endl;
-
-    // =====================================
-    // DOSAGE MENU
-    // =====================================
-
-    cout << "\nSELECT DOSAGE CALCULATION METHOD" << endl;
-    cout << "--------------------------------" << endl;
-
-    cout << "1. Weight-based calculation" << endl;
-    cout << "2. Weight + Age-based calculation" << endl;
-    cout << "3. Weight + Age + Kidney-factor calculation" << endl;
-
-    int choice;
-
-    cout << "\nEnter your choice: ";
-    cin >> choice;
-
-    if (cin.fail())
-    {
-        cout << "Invalid input! Please enter a number." << endl;
-        return 0;
-    }
-
-    if (choice < 1 || choice > 3)
-    {
-        cout << "Invalid choice! Select between 1 and 3." << endl;
-        return 0;
-    }
-
-    // =====================================
-    // DOSAGE VARIABLES
-    // =====================================
-
-    double dose = 0;
-    double kidneyFactor = 1.0;
-
-    int duration;
-    double totalQuantity = 0;
-
-    bool prescriptionGenerated = false;
-
-    // =====================================
-    // DOSAGE CALCULATION
-    // =====================================
+    cout << "Test Name: " << testName << endl;
 
     try
     {
-        if (choice == 1)
+        double dose = 0;
+
+        // Test 1: Weight-based calculation
+        if (testNumber == 1)
         {
             dose = calculator.calculateDose(
-                patient1.getWeight(),
-                medicine1);
+                patient.getWeight(),
+                medicine);
         }
 
-        else if (choice == 2)
+        // Test 2: Weight + Age calculation
+        else if (testNumber == 2)
         {
             dose = calculator.calculateDose(
-                patient1.getWeight(),
-                patient1.getAge(),
-                medicine1);
+                patient.getWeight(),
+                patient.getAge(),
+                medicine);
         }
 
-        else if (choice == 3)
+        // Test 3: Deliberately exceeding maximum dose
+        else if (testNumber == 3)
         {
-            cout << "Enter kidney function factor (0 to 1): ";
-            cin >> kidneyFactor;
-
-            if (cin.fail())
-            {
-                cout << "Invalid kidney factor input!" << endl;
-                return 0;
-            }
-
-            if (kidneyFactor <= 0 || kidneyFactor > 1)
-            {
-                cout << "Invalid kidney factor!" << endl;
-                return 0;
-            }
-
             dose = calculator.calculateDose(
-                patient1.getWeight(),
-                patient1.getAge(),
-                kidneyFactor,
-                medicine1);
+                500,
+                medicine);
         }
 
-        cout << "\nCalculated Daily Dose: "
+        cout << "\nCalculated Dose: "
              << fixed << setprecision(2)
              << dose << " mg" << endl;
 
-        // =====================================
-        // PRESCRIPTION DURATION
-        // =====================================
+        int duration = 5;
 
-        cout << "\nEnter prescription duration (days): ";
-        cin >> duration;
-
-        if (cin.fail())
-        {
-            cout << "Invalid duration input!" << endl;
-            return 0;
-        }
-
-        if (duration <= 0)
-        {
-            cout << "Duration must be greater than zero!" << endl;
-            return 0;
-        }
-
-        // =====================================
-        // QUANTITY CALCULATION
-        // =====================================
-
-        totalQuantity = calculator.calculateQuantity(
+        double quantity = calculator.calculateQuantity(
             dose,
-            medicine1.strength,
+            medicine.strength,
             duration);
-        prescriptionGenerated = true;
+
+        cout << "Duration: " << duration << " days" << endl;
+
+        cout << "Calculated Quantity: "
+             << quantity << " units" << endl;
+
+        displayPrescription(
+            patient,
+            medicine,
+            dose,
+            duration,
+            quantity,
+            testNumber);
     }
 
     catch (DoseException &e)
     {
-        cout << "\nDOSAGE REJECTED!" << endl;
+        cout << "\n!!! DOSAGE REJECTED !!!" << endl;
         cout << "Reason: " << e.what() << endl;
+
+        cout << "\nPrescription was not generated." << endl;
     }
+}
 
-    // =====================================
-    // PRESCRIPTION SHEET
-    // =====================================
+// =============================================
+// MAIN FUNCTION
+// =============================================
 
-    if (prescriptionGenerated)
-    {
-        cout << "\n";
-        cout << "==================================================\n";
-        cout << "              CITY HEALTH CLINIC\n";
-        cout << "             PRESCRIPTION SHEET\n";
-        cout << "==================================================\n";
+int main()
+{
+    cout << "==================================================\n";
+    cout << "       OUTPATIENT PRESCRIPTION CALCULATOR\n";
+    cout << "==================================================\n";
 
-        cout << "\nPrescription ID : RX001";
+    Medicine medicine1(
+        "Paracetamol",
+        500,
+        "Tablet",
+        3000);
 
-        cout << "\n\n--------------- PATIENT DETAILS ------------------\n";
+    Patient patient1(
+        "Rahul Sharma",
+        "P101",
+        25,
+        65);
 
-        cout << "Patient Name    : " << patient1.getName() << endl;
-        cout << "Patient ID      : " << patient1.getPatientID() << endl;
-        cout << "Age             : " << patient1.getAge() << " years" << endl;
-        cout << "Weight          : " << patient1.getWeight() << " kg" << endl;
+    DoseCalculator calculator;
 
-        cout << "\n--------------- MEDICINE DETAILS -----------------\n";
+    cout << "\nPROJECT DEMONSTRATION MODE\n";
+    cout << "Running three sample test cases...\n";
 
-        cout << "Medicine Name   : " << medicine1.name << endl;
-        cout << "Strength        : " << medicine1.strength << " mg" << endl;
-        cout << "Form            : " << medicine1.form << endl;
+    // Test Case 1
+    runTestCase(
+        1,
+        "Weight-Based Dosage",
+        patient1,
+        medicine1,
+        calculator);
 
-        cout << "\n--------------- DOSAGE DETAILS -------------------\n";
+    // Test Case 2
+    runTestCase(
+        2,
+        "Weight + Age-Based Dosage",
+        patient1,
+        medicine1,
+        calculator);
 
-        cout << "Daily Dose      : " << dose << " mg" << endl;
-        cout << "Duration        : " << duration << " days" << endl;
-        cout << "Total Quantity  : "<< fixed << setprecision(2)<< totalQuantity << " units" << endl;
+    // Test Case 3
+    runTestCase(
+        3,
+        "Maximum Dose Validation",
+        patient1,
+        medicine1,
+        calculator);
 
-        cout << "\n==================================================\n";
-        cout << "           PRESCRIPTION GENERATED\n";
-        cout << "==================================================\n";
-    }
+    cout << "\n\n==================================================\n";
+    cout << "          ALL TEST CASES COMPLETED\n";
+    cout << "==================================================\n";
 
-    else
-    {
-        cout << "\n==================================================\n";
-        cout << "     PRESCRIPTION COULD NOT BE GENERATED\n";
-        cout << "==================================================\n";
-    }
-
-    cout << "\nThank you for using the Prescription Calculator!" << endl;
+    cout << "\nThank you for using the system!\n";
 
     return 0;
 }
